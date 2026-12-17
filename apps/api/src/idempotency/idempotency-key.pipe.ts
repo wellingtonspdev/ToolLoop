@@ -1,9 +1,17 @@
-import { Injectable, PipeTransform } from '@nestjs/common';
+import { createParamDecorator, ExecutionContext, Injectable, PipeTransform } from '@nestjs/common';
 import { isValidIdempotencyKey } from '@toolloop/contracts';
+import type { RequestWithContext } from '../common/request-id.middleware';
 import {
   IdempotencyKeyRequiredError,
   ValidationDomainError,
 } from '../common/domain-errors';
+
+export const IdempotencyKeyHeader = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext): unknown => {
+    const request = ctx.switchToHttp().getRequest<RequestWithContext>();
+    return request.headers['idempotency-key'];
+  },
+);
 
 @Injectable()
 export class IdempotencyKeyPipe implements PipeTransform<unknown, string> {

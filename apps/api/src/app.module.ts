@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { RequestIdMiddleware } from './common/request-id.middleware';
 import { HealthModule } from './health/health.module';
+import { LoansModule } from './loans/loans.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { HealthModule } from './health/health.module';
     AuthModule,
     HealthModule,
     CatalogModule,
+    LoansModule,
   ],
 })
 export class AppModule implements NestModule {
