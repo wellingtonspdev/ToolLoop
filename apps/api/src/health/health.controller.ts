@@ -1,9 +1,11 @@
 import { Controller, Get, Version, VERSION_NEUTRAL } from '@nestjs/common';
 import { PrismaService } from '@toolloop/database';
+import { Public } from '../auth/public.decorator';
 import { ServiceUnavailableDomainError } from '../common/domain-errors';
 
 const DEFAULT_READYZ_TIMEOUT_MS = 1500;
 
+@Public()
 @Controller()
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
