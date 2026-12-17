@@ -43,6 +43,24 @@ describe('A9: Healthz, Readiness probe, and standardized error responses', () =>
     expect(res.body).toEqual({ status: 'ready' });
   });
 
+  it('serves OpenAPI 3 specification at /docs-json covering all /v1 and health routes', async () => {
+    const res = await request(app.getHttpServer()).get('/docs-json').expect(200);
+
+    expect(res.body.openapi).toMatch(/^3\./);
+    expect(res.body.info.title).toBe('ToolLoop API');
+    expect(res.body.paths).toMatchObject({
+      '/v1/tools': expect.any(Object),
+      '/v1/loans': expect.any(Object),
+      '/v1/loans/{id}': expect.any(Object),
+      '/v1/loans/{id}/pickup': expect.any(Object),
+      '/v1/loans/{id}/return': expect.any(Object),
+      '/v1/loans/{id}/cancel': expect.any(Object),
+      '/v1/admin/jobs/summary': expect.any(Object),
+      '/healthz': expect.any(Object),
+      '/readyz': expect.any(Object),
+    });
+  });
+
   it('returns standardized 404 JSON without stack traces on unknown routes', async () => {
     const res = await request(app.getHttpServer()).get('/v1/nonexistent-route').expect(404);
 

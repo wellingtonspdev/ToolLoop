@@ -9,6 +9,14 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiHeader,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { UserRole } from '@toolloop/contracts';
 import type { AuthenticatedActor, AuthenticatedRequest } from '../auth/auth.types';
 import { CurrentActor } from '../auth/current-actor.decorator';
@@ -44,12 +52,26 @@ function sendIdempotentResponse<T>(
   res.status(result.status).json(result.body);
 }
 
+const idempotencyHeaderDoc = {
+  name: 'Idempotency-Key',
+  required: true,
+  description: 'Caller-supplied idempotency key (1..128 printable ASCII chars, e.g. UUID)',
+};
+
+@ApiTags('Loans')
+@ApiBearerAuth()
 @Controller('loans')
 export class LoansController {
   constructor(private readonly loansService: LoansService) {}
 
   @Post()
   @Roles(UserRole.MEMBER)
+  @ApiOperation({ summary: 'Reserve a physical tool unit (MEMBER)' })
+  @ApiHeader(idempotencyHeaderDoc)
+  @ApiResponse({ status: 201, description: 'Loan reserved (includes Location header)' })
+  @ApiResponse({ status: 400, description: 'Validation or missing Idempotency-Key error' })
+  @ApiResponse({ status: 404, description: 'Tool unit not found' })
+  @ApiResponse({ status: 409, description: 'TOOL_UNAVAILABLE or IDEMPOTENCY_KEY_REUSED' })
   async createLoan(
     @CurrentActor() actor: AuthenticatedActor,
     @IdempotencyKeyHeader(IdempotencyKeyPipe) idempotencyKey: string,
@@ -66,6 +88,8 @@ export class LoansController {
 
   @Get()
   @Roles(UserRole.MEMBER, UserRole.OPERATOR)
+  @ApiOperation({ summary: 'List loans (MEMBER sees own; OPERATOR sees all)' })
+  @ApiResponse({ status: 200, description: 'Paginated loans list' })
   listLoans(
     @CurrentActor() actor: AuthenticatedActor,
     @Query() query: ListLoansQueryDto,
@@ -80,6 +104,10 @@ export class LoansController {
 
   @Get(':id')
   @Roles(UserRole.MEMBER, UserRole.OPERATOR)
+  @ApiOperation({ summary: 'Get loan details and processed event receipts' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Loan details with receipts' })
+  @ApiResponse({ status: 404, description: 'Loan not found or belongs to another member' })
   getLoanById(
     @CurrentActor() actor: AuthenticatedActor,
     @Param('id', uuidParamPipe) loanId: string,
@@ -89,6 +117,12 @@ export class LoansController {
 
   @Post(':id/pickup')
   @Roles(UserRole.OPERATOR)
+  @ApiOperation({ summary: 'Confirm physical tool pickup (OPERATOR)' })
+  @ApiHeader(idempotencyHeaderDoc)
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Loan transitioned to CHECKED_OUT' })
+  @ApiResponse({ status: 404, description: 'Loan not found' })
+  @ApiResponse({ status: 409, description: 'INVALID_LOAN_STATE or IDEMPOTENCY_KEY_REUSED' })
   async pickupLoan(
     @CurrentActor() actor: AuthenticatedActor,
     @IdempotencyKeyHeader(IdempotencyKeyPipe) idempotencyKey: string,
@@ -108,6 +142,12 @@ export class LoansController {
 
   @Post(':id/return')
   @Roles(UserRole.OPERATOR)
+  @ApiOperation({ summary: 'Confirm physical tool return and release unit immediately (OPERATOR)' })
+  @ApiHeader(idempotencyHeaderDoc)
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Loan transitioned to RETURNED' })
+  @ApiResponse({ status: 404, description: 'Loan not found' })
+  @ApiResponse({ status: 409, description: 'INVALID_LOAN_STATE or IDEMPOTENCY_KEY_REUSED' })
   async returnLoan(
     @CurrentActor() actor: AuthenticatedActor,
     @IdempotencyKeyHeader(IdempotencyKeyPipe) idempotencyKey: string,
@@ -127,6 +167,12 @@ export class LoansController {
 
   @Post(':id/cancel')
   @Roles(UserRole.MEMBER)
+  @ApiOperation({ summary: 'Cancel own reserved loan and release unit immediately (MEMBER)' })
+  @ApiHeader(idempotencyHeaderDoc)
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Loan transitioned to CANCELED' })
+  @ApiResponse({ status: 404, description: 'Loan not found or belongs to another member' })
+  @ApiResponse({ status: 409, description: 'INVALID_LOAN_STATE or IDEMPOTENCY_KEY_REUSED' })
   async cancelLoan(
     @CurrentActor() actor: AuthenticatedActor,
     @IdempotencyKeyHeader(IdempotencyKeyPipe) idempotencyKey: string,

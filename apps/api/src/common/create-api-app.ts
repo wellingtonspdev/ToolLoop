@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { ValidationError } from 'class-validator';
 import { AllExceptionsFilter } from './all-exceptions.filter';
 import { ValidationDomainError } from './domain-errors';
@@ -35,6 +36,17 @@ export function configureApiApp(app: INestApplication): INestApplication {
   );
 
   app.useGlobalFilters(new AllExceptionsFilter());
+
+  const openApiConfig = new DocumentBuilder()
+    .setTitle('ToolLoop API')
+    .setDescription(
+      'Transactional tool-lending API with PostgreSQL partial-index concurrency protection, deterministic HTTP idempotency, and Transactional Outbox.',
+    )
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+
+  SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, openApiConfig));
 
   return app;
 }

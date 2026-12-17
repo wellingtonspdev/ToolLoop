@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { config as loadEnv } from 'dotenv';
 import { PrismaService, SEED_TOOL_IDS, SEED_USER_IDS } from '@toolloop/database';
 
-loadEnv({ path: resolve(__dirname, '../../.env') });
+loadEnv({ path: resolve(__dirname, '../../.env'), quiet: true });
 
 describe('PostgreSQL database constraints (Task 3)', () => {
   let prisma: PrismaService;

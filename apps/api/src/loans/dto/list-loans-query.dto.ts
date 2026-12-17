@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { LoanStatus } from '@toolloop/contracts';
@@ -15,10 +16,12 @@ function parseStrictIntQuery({ value }: { value: unknown }): unknown {
 }
 
 export class ListLoansQueryDto {
+  @ApiPropertyOptional({ enum: LOAN_STATUS_VALUES })
   @IsOptional()
   @IsIn(LOAN_STATUS_VALUES)
   status?: LoanStatus;
 
+  @ApiPropertyOptional({ minimum: 1, maximum: 50, default: 20 })
   @IsOptional()
   @Transform(parseStrictIntQuery)
   @IsInt()
@@ -26,6 +29,7 @@ export class ListLoansQueryDto {
   @Max(50)
   limit?: number;
 
+  @ApiPropertyOptional({ description: 'Opaque Base64URL keyset pagination cursor' })
   @IsOptional()
   @IsString()
   cursor?: string;
