@@ -23,6 +23,9 @@
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/platform-express": "catalog:",
     "@nestjs/testing": "catalog:",
     "@types/jest": "catalog:",
     "@types/node": "catalog:",
@@ -31,6 +34,8 @@
     "eslint": "catalog:",
     "globals": "catalog:",
     "jest": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
     "supertest": "catalog:",
     "ts-jest": "catalog:",
     "ts-node": "catalog:",
