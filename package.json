@@ -1,0 +1,40 @@
+{
+  "name": "toolloop",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.27.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "setup:env": "tsx scripts/setup-env.ts",
+    "build": "pnpm --filter @toolloop/contracts build && pnpm --filter @toolloop/database build && pnpm --filter @toolloop/api build && pnpm --filter @toolloop/worker build",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm --filter @toolloop/database db:generate",
+    "db:migrate": "pnpm --filter @toolloop/database db:migrate",
+    "db:migrate:deploy": "pnpm --filter @toolloop/database db:migrate:deploy",
+    "db:seed": "pnpm --filter @toolloop/database db:seed",
+    "test": "pnpm test:unit && pnpm test:integration",
+    "test:unit": "jest --config jest.unit.config.ts",
+    "test:integration": "jest --config jest.integration.config.ts --runInBand",
+    "dev:api": "pnpm --filter @toolloop/api dev",
+    "dev:worker": "pnpm --filter @toolloop/worker dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@nestjs/testing": "catalog:",
+    "@types/jest": "catalog:",
+    "@types/node": "catalog:",
+    "@types/supertest": "catalog:",
+    "dotenv": "catalog:",
+    "eslint": "catalog:",
+    "globals": "catalog:",
+    "jest": "catalog:",
+    "supertest": "catalog:",
+    "ts-jest": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:"
+  }
+}

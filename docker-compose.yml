@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-toolloop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-toolloop}
+      POSTGRES_DB: ${POSTGRES_DB:-toolloop}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - toolloop_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-toolloop} -d ${POSTGRES_DB:-toolloop}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-toolloop}:${POSTGRES_PASSWORD:-toolloop}@postgres:5432/${POSTGRES_DB:-toolloop}?schema=public
+      DEMO_MEMBER_1_TOKEN: ${DEMO_MEMBER_1_TOKEN}
+      DEMO_MEMBER_2_TOKEN: ${DEMO_MEMBER_2_TOKEN}
+      DEMO_OPERATOR_TOKEN: ${DEMO_OPERATOR_TOKEN}
+      READYZ_TIMEOUT_MS: ${READYZ_TIMEOUT_MS:-1500}
+    ports:
+      - '127.0.0.1:${API_PORT:-3000}:3000'
+
+  worker:
+    build:
+      context: .
+      target: worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-toolloop}:${POSTGRES_PASSWORD:-toolloop}@postgres:5432/${POSTGRES_DB:-toolloop}?schema=public
+      WORKER_POLL_INTERVAL_MS: ${WORKER_POLL_INTERVAL_MS:-1000}
+      WORKER_BATCH_SIZE: ${WORKER_BATCH_SIZE:-10}
+      WORKER_LEASE_MS: ${WORKER_LEASE_MS:-30000}
+      WORKER_MAX_ATTEMPTS: ${WORKER_MAX_ATTEMPTS:-4}
+      WORKER_BACKOFF_MS: ${WORKER_BACKOFF_MS:-2000,5000,15000}
+
+volumes:
+  toolloop_pgdata:
