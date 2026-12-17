@@ -9,6 +9,7 @@ export const DATABASE_URL_TOKEN = 'TOOLLOOP_DATABASE_URL';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly pool: Pool;
+  private closed = false;
 
   constructor(
     @Optional() @Inject(DATABASE_URL_TOKEN) explicitDatabaseUrl?: string,
@@ -37,7 +38,13 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   async onModuleDestroy(): Promise<void> {
+    if (this.closed) {
+      return;
+    }
+    this.closed = true;
     await this.$disconnect();
-    await this.pool.end();
+    if (!this.pool.ended) {
+      await this.pool.end();
+    }
   }
 }

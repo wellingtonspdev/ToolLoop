@@ -14,16 +14,14 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
   await app.init();
 
-  // Keep headless worker alive until SIGINT/SIGTERM triggers graceful shutdown hooks.
+  // Keep event loop alive until SIGINT/SIGTERM is handled by NestJS shutdown hooks.
   const keepAlive = setInterval(() => undefined, 60_000);
-  const stop = async (): Promise<void> => {
+  const clearKeepAlive = (): void => {
     clearInterval(keepAlive);
-    await app.close();
-    process.exit(0);
   };
 
-  process.once('SIGINT', () => void stop());
-  process.once('SIGTERM', () => void stop());
+  process.once('SIGINT', clearKeepAlive);
+  process.once('SIGTERM', clearKeepAlive);
 }
 
 void bootstrap();
