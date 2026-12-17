@@ -16,7 +16,7 @@ const config: Config = {
     '^.+\\.ts$': [
       'ts-jest',
       {
-        tsconfig: '<rootDir>/tsconfig.base.json',
+        tsconfig: '<rootDir>/tsconfig.test.json',
       },
     ],
   },

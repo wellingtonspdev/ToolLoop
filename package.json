@@ -33,6 +33,7 @@
     "jest": "catalog:",
     "supertest": "catalog:",
     "ts-jest": "catalog:",
+    "ts-node": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:"

@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@toolloop/contracts": ["packages/contracts/src/index.ts"],
+      "@toolloop/database": ["packages/database/src/index.ts"],
+      "@toolloop/api/*": ["apps/api/src/*"],
+      "@toolloop/worker/*": ["apps/worker/src/*"]
+    }
+  }
+}
