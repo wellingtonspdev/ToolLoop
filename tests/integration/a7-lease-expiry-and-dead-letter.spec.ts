@@ -239,6 +239,21 @@ describe('A7: Expired lease recovery, stale fencing token rejection, and DEAD-le
       expect(reapedEvent.status).toBe('DEAD');
       expect(reapedEvent.leaseToken).toBeNull();
       expect(reapedEvent.lastErrorCode).toBe('LEASE_EXPIRED_MAX_ATTEMPTS');
+
+      const summaryRes = await request(apiApp.getHttpServer())
+        .get('/v1/admin/jobs/summary')
+        .set(authHeader(tokens.operator))
+        .expect(200);
+
+      expect(summaryRes.body).toEqual({
+        counts: {
+          PENDING: 0,
+          PROCESSING: 0,
+          PROCESSED: 0,
+          DEAD: 1,
+        },
+      });
+      expect(JSON.stringify(summaryRes.body)).not.toContain('payload');
     } finally {
       await workerCtx.close();
     }

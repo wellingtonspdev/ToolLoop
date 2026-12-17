@@ -142,6 +142,27 @@ describe('A8: Authentication, authorization, anti-enumeration, and strict input 
     expect(loanInDb.status).toBe('RESERVED');
     expect(await prisma.idempotencyRecord.count()).toBe(1);
 
+    // 403 when MEMBER_1 tries operator admin jobs summary
+    const memberSummary = await request(app.getHttpServer())
+      .get('/v1/admin/jobs/summary')
+      .set(authHeader(tokens.member1))
+      .expect(403);
+    expect(memberSummary.body.code).toBe(ErrorCode.FORBIDDEN);
+
+    // 200 when OPERATOR calls admin jobs summary (all 4 states present even when empty)
+    const opSummary = await request(app.getHttpServer())
+      .get('/v1/admin/jobs/summary')
+      .set(authHeader(tokens.operator))
+      .expect(200);
+    expect(opSummary.body).toEqual({
+      counts: {
+        PENDING: 0,
+        PROCESSING: 0,
+        PROCESSED: 0,
+        DEAD: 0,
+      },
+    });
+
     // Valid owner cancel works and releases unit immediately without outbox event
     const canceled = await request(app.getHttpServer())
       .post(`/v1/loans/${loanId}/cancel`)

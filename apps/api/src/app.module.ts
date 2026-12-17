@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from '@toolloop/database';
+import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { RequestIdMiddleware } from './common/request-id.middleware';
@@ -19,6 +20,7 @@ import { LoansModule } from './loans/loans.module';
     HealthModule,
     CatalogModule,
     LoansModule,
+    AdminModule,
   ],
 })
 export class AppModule implements NestModule {
