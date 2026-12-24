@@ -1,6 +1,6 @@
 # ToolLoop — API Transacional de Empréstimo de Ferramentas
 
-> **Status:** MVP implementado e verificado localmente contra PostgreSQL 16 real (`A1`–`A9`, `lint`, `typecheck`, `build` e demo Docker Compose).
+> **Status:** MVP implementado para demonstração local, com ambiente Docker Compose e CI PostgreSQL 16; não é serviço de produção.
 
 **ToolLoop** é um backend modular para gerenciamento de empréstimos de ferramentas físicas unitárias em uma oficina comunitária. O foco de engenharia do projeto não é um CRUD convencional: ele demonstra **consistência transacional em PostgreSQL, prevenção de condições de corrida sob concorrência real, idempotência HTTP determinística e processamento assíncrono resiliente via Transactional Outbox com Lease e Fencing Token**.
 
@@ -179,6 +179,8 @@ sequenceDiagram
 
 ## 4. Como Rodar Localmente (Clean-Room)
 
+> Demonstração local: a API usa 127.0.0.1 como bind nativo por padrão. No container, HOST=0.0.0.0 permite receber tráfego interno, mas o Compose publica as portas apenas em loopback do host. Não exponha os endpoints de demo na internet. NODE_ENV=production é deliberadamente recusado pelo verificador de tokens estáticos. A configuração de produção requer autenticação real e infraestrutura adequada. A API e o worker fixam o fuso da sessão PostgreSQL em UTC para manter datas, disponibilidade e retries consistentes em máquinas com fusos locais diferentes.
+
 ### Pré-requisitos
 - Node.js 22+ LTS e `pnpm 10`
 - Docker e Docker Compose
@@ -210,7 +212,7 @@ pnpm test
 
 ## 5. Comandos Reproduzíveis da Demo de 60–90s
 
-Carregue os tokens gerados no `.env` local (nunca versionados) e execute o fluxo abaixo para provar idempotência sob replay e recuperação do worker offline:
+Use um banco de demonstração descartável, com seed fictício. Os comandos abaixo são para bash. Para repetir a demo, selecione outra unidade disponível e novas chaves. Carregue os tokens gerados no `.env` local (nunca versionados) e execute o fluxo abaixo para provar idempotência sob replay e recuperação do worker offline:
 
 ```bash
 # 1. Carregar tokens locais gerados por `pnpm setup:env`
@@ -229,7 +231,8 @@ curl -sS -X POST "http://127.0.0.1:3000/v1/loans/$LOAN_ID/pickup" \
   -H "Authorization: Bearer $DEMO_OPERATOR_TOKEN" \
   -H "Idempotency-Key: demo-pick-1"
 
-# 4. Pausar o worker para simular indisponibilidade do consumidor
+# 4. Antes de pausar, aguarde o recibo loan.checked_out em GET /v1/loans/:id;
+# então pause o worker para simular indisponibilidade do consumidor
 docker compose stop worker
 
 # 5. Devolver a unidade e repetir a MESMA requisição (simula resposta perdida na rede)
@@ -250,7 +253,7 @@ curl -sS "http://127.0.0.1:3000/v1/admin/jobs/summary" \
 
 # 7. Religar o worker e confirmar exatamente 2 recibos únicos (checked_out e returned)
 docker compose start worker
-sleep 2
+# Consulte novamente até aparecerem os dois recibos (o tempo depende do ambiente).
 
 curl -sS "http://127.0.0.1:3000/v1/loans/$LOAN_ID" \
   -H "Authorization: Bearer $DEMO_OPERATOR_TOKEN"
@@ -277,3 +280,5 @@ curl -sS "http://127.0.0.1:3000/v1/admin/jobs/summary" \
 - [04 — Worker Assíncrono, Lease/Reaper (`SKIP LOCKED`) e Observabilidade](./docs/04-worker-outbox-and-observability.md)
 - [05 — Matriz de Testes de Aceite (A1–A9), CI e Roteiro de Demo](./docs/05-testing-matrix-and-demo.md)
 - [Plano de Implementação TDD (12 Tasks Atômicas)](./docs/plans/2026-12-17-toolloop-implementation-plan.md)
+
+- [06 — Revisão técnica e fronteira de publicação](./docs/06-review-and-deployment.md)

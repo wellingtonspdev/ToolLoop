@@ -85,6 +85,15 @@ describe('A1: End-to-end loan lifecycle (reserve -> pickup -> return) with uniqu
     expect(pickedUp.body.status).toBe('CHECKED_OUT');
     expect(pickedUp.body.checkedOutAt).toEqual(expect.any(String));
 
+    const [clock] = await prisma.$queryRaw<Array<{ timezone: string; offsetSeconds: number }>>`
+      SELECT current_setting('TimeZone') AS timezone,
+             EXTRACT(EPOCH FROM (available_at - NOW()))::float8 AS "offsetSeconds"
+      FROM outbox_events WHERE loan_id = ${loanId}::uuid
+    `;
+    expect(clock).toBeDefined();
+    if (!clock) throw new Error('Expected one enqueued event');
+    expect(clock.timezone).toBe('UTC');
+    expect(Math.abs(clock.offsetSeconds)).toBeLessThan(10);
     await poller.runSingleCycle();
 
     const returned = await request(apiApp.getHttpServer())

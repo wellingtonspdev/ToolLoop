@@ -19,6 +19,7 @@ RUN pnpm build
 FROM base AS api
 ENV NODE_ENV=development
 COPY --from=builder /app ./
+ENV HOST=0.0.0.0
 EXPOSE 3000
 CMD ["node", "apps/api/dist/main.js"]
 

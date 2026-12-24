@@ -1,0 +1,95 @@
+{
+  "kind": "Recorded local execution; no live backend",
+  "timestamp": "2026-12-24T19:53:42.706Z",
+  "node": "v24.22.0",
+  "postgres": "18.1",
+  "data": "Synthetic seed; tokens/UUID/host removed from evidence",
+  "results": [
+    {
+      "scenario": "Readiness",
+      "status": 200,
+      "body": {
+        "status": "ready"
+      }
+    },
+    {
+      "scenario": "OpenAPI",
+      "status": 200,
+      "paths": [
+        "/healthz",
+        "/readyz",
+        "/v1/tools",
+        "/v1/loans",
+        "/v1/loans/{id}",
+        "/v1/loans/{id}/pickup",
+        "/v1/loans/{id}/return",
+        "/v1/loans/{id}/cancel",
+        "/v1/admin/jobs/summary"
+      ]
+    },
+    {
+      "scenario": "Concurrent reservations (different actors)",
+      "request": "POST /v1/loans",
+      "statuses": [
+        201,
+        409
+      ],
+      "winningStatus": "RESERVED",
+      "conflictCode": "TOOL_UNAVAILABLE"
+    },
+    {
+      "scenario": "Reservation replay",
+      "status": 201,
+      "sameLoan": true,
+      "sameLocation": true
+    },
+    {
+      "scenario": "Return while worker is offline; same key replay, new key conflict",
+      "requests": [
+        "POST /v1/loans/:id/pickup",
+        "POST /v1/loans/:id/return",
+        "POST /v1/loans/:id/return",
+        "POST /v1/loans/:id/return"
+      ],
+      "statuses": [
+        200,
+        200,
+        200,
+        409
+      ],
+      "loanStatus": "RETURNED",
+      "sameBodyFieldsAndValues": true,
+      "sameJsonSerializationOrder": false,
+      "conflictCode": "INVALID_LOAN_STATE"
+    },
+    {
+      "scenario": "Tool immediately available; outbox still pending",
+      "available": true,
+      "counts": {
+        "PENDING": 2,
+        "PROCESSING": 0,
+        "PROCESSED": 0,
+        "DEAD": 0
+      }
+    },
+    {
+      "scenario": "Worker restarts and processes both events",
+      "counts": {
+        "PENDING": 0,
+        "PROCESSING": 0,
+        "PROCESSED": 2,
+        "DEAD": 0
+      },
+      "receiptTypes": [
+        "loan.checked_out",
+        "loan.returned"
+      ],
+      "uniqueReceipts": 2
+    },
+    {
+      "scenario": "Member forbidden to view jobs",
+      "status": 403,
+      "code": "FORBIDDEN"
+    }
+  ]
+}

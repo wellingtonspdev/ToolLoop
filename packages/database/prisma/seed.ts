@@ -29,7 +29,7 @@ async function main(): Promise<void> {
     throw new Error('DATABASE_URL must be defined to run seed.');
   }
 
-  const pool = new Pool({ connectionString, max: 5 });
+  const pool = new Pool({ connectionString, max: 5, options: '-c timezone=UTC' });
   const adapter = new PrismaPg(pool);
   const prisma = new PrismaClient({ adapter });
 

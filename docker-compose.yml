@@ -27,6 +27,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       PORT: 3000
+      HOST: 0.0.0.0
       DATABASE_URL: postgresql://${POSTGRES_USER:-toolloop}:${POSTGRES_PASSWORD:-toolloop}@postgres:5432/${POSTGRES_DB:-toolloop}?schema=public
       DEMO_MEMBER_1_TOKEN: ${DEMO_MEMBER_1_TOKEN}
       DEMO_MEMBER_2_TOKEN: ${DEMO_MEMBER_2_TOKEN}

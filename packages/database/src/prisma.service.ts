@@ -27,6 +27,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     const pool = new Pool({
       connectionString,
       max: 20,
+      // Prisma date parameters and PostgreSQL timestamps must share UTC.
+      options: '-c timezone=UTC',
     });
     const adapter = new PrismaPg(pool);
     super({ adapter });

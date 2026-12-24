@@ -47,6 +47,10 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Configure non-UTC default on the isolated test database
+        run: |
+          docker exec "${{ job.services.postgres.id }}" psql -U toolloop -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE toolloop SET timezone TO 'America/Sao_Paulo';"
+          test "$(docker exec "${{ job.services.postgres.id }}" psql -U toolloop -d toolloop -Atc 'SHOW TimeZone;')" = 'America/Sao_Paulo'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
