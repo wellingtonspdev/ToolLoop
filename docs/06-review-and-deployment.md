@@ -46,3 +46,6 @@ Ambiente de revisão isolado: Node.js 24.22.0, PostgreSQL 18.1 instalado localme
 - Smoke do ponto de entrada compilado: `/readyz` e `/docs-json` 200, duas reservas HTTP concorrentes 201/409 `TOOL_UNAVAILABLE`, replay 201 com mesmo empréstimo e Location, retirada/devolução/replay 200, nova chave de devolução 409 `INVALID_LOAN_STATE`. Com worker parado, unidade disponível enquanto 2 eventos permanecem `PENDING`; após iniciar o worker, 2 `PROCESSED`, 0 `PENDING` e dois recibos distintos. Membro obtém 403 no endpoint administrativo. A igualdade dos campos/valores do replay foi confirmada por `assert.deepEqual`; a ordem textual das chaves JSON não é garantida pelo armazenamento JSONB.
 
 [Resultados HTTP observados (JSON sanitizado)](demo-observed-2026-12-24.json). O arquivo é evidência de uma execução local gravada, sem bearer tokens, UUIDs ou dados de terceiros; não é endpoint ao vivo.
+### Typecheck em checkout limpo
+
+Os pacotes workspace contracts e database exportam tipos pelos arquivos dist/index.d.ts. O comando raiz pnpm typecheck compila essas duas dependências primeiro (inclusive a geração Prisma), e então executa o typecheck estrito de todos os workspaces. Isso evita dependência de artefatos de build locais ignorados pelo Git.

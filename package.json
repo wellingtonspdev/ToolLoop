@@ -10,7 +10,7 @@
     "setup:env": "tsx scripts/setup-env.ts",
     "build": "pnpm --filter @toolloop/contracts build && pnpm --filter @toolloop/database build && pnpm --filter @toolloop/api build && pnpm --filter @toolloop/worker build",
     "lint": "eslint .",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm --filter @toolloop/contracts build && pnpm --filter @toolloop/database build && pnpm -r typecheck",
     "db:generate": "pnpm --filter @toolloop/database db:generate",
     "db:migrate": "pnpm --filter @toolloop/database db:migrate",
     "db:migrate:deploy": "pnpm --filter @toolloop/database db:migrate:deploy",
