@@ -8,18 +8,20 @@
   },
   "scripts": {
     "setup:env": "tsx scripts/setup-env.ts",
-    "build": "pnpm --filter @toolloop/contracts build && pnpm --filter @toolloop/database build && pnpm --filter @toolloop/api build && pnpm --filter @toolloop/worker build",
+    "build": "pnpm --filter @toolloop/contracts build && pnpm --filter @toolloop/database build && pnpm --filter @toolloop/api build && pnpm --filter @toolloop/worker build && pnpm --filter @toolloop/mcp build",
     "lint": "eslint .",
     "typecheck": "pnpm --filter @toolloop/contracts build && pnpm --filter @toolloop/database build && pnpm -r typecheck",
     "db:generate": "pnpm --filter @toolloop/database db:generate",
     "db:migrate": "pnpm --filter @toolloop/database db:migrate",
     "db:migrate:deploy": "pnpm --filter @toolloop/database db:migrate:deploy",
     "db:seed": "pnpm --filter @toolloop/database db:seed",
-    "test": "pnpm test:unit && pnpm test:integration",
+    "test": "pnpm test:unit && pnpm test:integration && pnpm test:mcp",
     "test:unit": "jest --config jest.unit.config.ts",
     "test:integration": "jest --config jest.integration.config.ts --runInBand",
     "dev:api": "pnpm --filter @toolloop/api dev",
-    "dev:worker": "pnpm --filter @toolloop/worker dev"
+    "dev:worker": "pnpm --filter @toolloop/worker dev",
+    "test:mcp": "pnpm --filter @toolloop/mcp test",
+    "smoke:mcp": "pnpm --filter @toolloop/mcp smoke"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",

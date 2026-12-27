@@ -282,3 +282,7 @@ curl -sS "http://127.0.0.1:3000/v1/admin/jobs/summary" \
 - [Plano de Implementação TDD (12 Tasks Atômicas)](./docs/plans/2026-12-17-toolloop-implementation-plan.md)
 
 - [06 — Revisão técnica e fronteira de publicação](./docs/06-review-and-deployment.md)
+
+## Integração MCP (demonstração local)
+
+O workspace `apps/mcp` expõe `consultar_ferramentas` como ferramenta de somente leitura para clientes MCP (stdio), reutilizando a API REST e seus papéis. Inclui schemas de entrada/saída, timeouts, paginação, testes de protocolo e smoke contra a API fictícia. Nenhuma mutação ou endpoint público adicional. Veja [guia MCP](docs/07-mcp-catalog.md) e [evidência sanitizada](docs/mcp-demo-observed-2026-12-26.json).

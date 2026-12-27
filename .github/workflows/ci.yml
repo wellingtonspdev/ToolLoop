@@ -75,5 +75,26 @@ jobs:
       - name: Run unit tests
         run: pnpm test:unit
 
+      - name: Run read-only MCP protocol tests
+        run: pnpm test:mcp
+
+      - name: Smoke MCP against the seeded HTTP API
+        env:
+          HOST: 127.0.0.1
+          PORT: '30329'
+          TOOLLOOP_API_ORIGIN: http://127.0.0.1:30329
+        run: |
+          export TOOLLOOP_MCP_TOKEN="$DEMO_MEMBER_1_TOKEN"
+          node apps/api/dist/main.js > /tmp/toolloop-mcp-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in {1..30}; do
+            if curl -fsS "$TOOLLOOP_API_ORIGIN/readyz" >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1 || { tail -n 30 /tmp/toolloop-mcp-api.log; exit 1; }
+          pnpm smoke:mcp
+
       - name: Run PostgreSQL integration and concurrency tests (A1-A9)
         run: pnpm test:integration
