@@ -1,0 +1,53 @@
+{
+  "testedOn": "2026-12-26 (America/Sao_Paulo)",
+  "baseCommit": "964b371f64192f60622a89f02da7fd39560d3c24",
+  "environment": {
+    "node": "24.24.0",
+    "pnpm": "10.27.0",
+    "postgres": "16.16 isolated seed; default America/Sao_Paulo",
+    "mcpServer": "2.6.0",
+    "inspector": "2.21.0"
+  },
+  "checks": {
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "unit": {
+      "passed": 21
+    },
+    "integration": {
+      "passed": 21
+    },
+    "mcp": {
+      "passed": 7
+    },
+    "ciRemote": "NOT_RUN"
+  },
+  "smoke": {
+    "protocol": "stdio",
+    "upstream": "local compiled ToolLoop API",
+    "firstPageItems": 1,
+    "secondPageItems": 1,
+    "distinctPages": true
+  },
+  "inspector": {
+    "strictList": "PASS",
+    "toolNames": [
+      "consultar_ferramentas"
+    ],
+    "call": {
+      "args": {
+        "limit": 1,
+        "available": true
+      },
+      "result": {
+        "tag": "ESQ-001",
+        "name": "Esquadro Combinado 300mm",
+        "category": "Medição",
+        "available": true,
+        "nextCursorPresent": true
+      }
+    }
+  },
+  "privacy": "Synthetic test data only; no credentials, IDs or opaque cursors included."
+}
